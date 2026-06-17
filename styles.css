@@ -1,0 +1,247 @@
+:root {
+  color-scheme: dark;
+  --bg: #101820;
+  --panel: #18242c;
+  --panel-strong: #23313a;
+  --text: #f5f7f7;
+  --muted: #a7b3b4;
+  --line: rgba(255, 255, 255, 0.14);
+  --accent: #ffcf5a;
+  --accent-text: #1b1607;
+  --danger: #ff7b6c;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.app-shell {
+  min-height: 100svh;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  overflow: hidden;
+}
+
+.camera-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  background: #05090c;
+  overflow: hidden;
+}
+
+#camera {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scaleX(1);
+}
+
+#camera.mirrored {
+  transform: scaleX(-1);
+}
+
+.permission-panel {
+  position: absolute;
+  inset: auto 18px 28px;
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+  background: rgba(16, 24, 32, 0.88);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  backdrop-filter: blur(18px);
+}
+
+.permission-panel.hidden {
+  display: none;
+}
+
+.permission-panel h1 {
+  margin: 0;
+  font-size: 28px;
+  line-height: 1.05;
+  letter-spacing: 0;
+}
+
+.permission-panel p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.primary-action,
+.mode-button,
+.icon-button {
+  border: 0;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.primary-action {
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--accent-text);
+  font-weight: 800;
+}
+
+.status-pill {
+  position: absolute;
+  top: calc(14px + env(safe-area-inset-top));
+  left: 14px;
+  padding: 8px 11px;
+  border-radius: 999px;
+  background: rgba(16, 24, 32, 0.76);
+  border: 1px solid var(--line);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.control-panel {
+  display: grid;
+  gap: 14px;
+  padding: 14px 14px calc(14px + env(safe-area-inset-bottom));
+  background: var(--panel);
+  border-top: 1px solid var(--line);
+}
+
+.mode-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.mode-button {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border-radius: 8px;
+  background: var(--panel-strong);
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 750;
+}
+
+.mode-button.active {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+.actions-row {
+  min-height: 76px;
+  display: grid;
+  grid-template-columns: 64px 1fr 64px;
+  align-items: center;
+  gap: 12px;
+}
+
+.icon-button {
+  width: 54px;
+  height: 54px;
+  display: inline-grid;
+  place-items: center;
+  justify-self: center;
+  border-radius: 50%;
+  background: var(--panel-strong);
+  color: var(--text);
+  text-decoration: none;
+  font-size: 28px;
+  line-height: 1;
+}
+
+.icon-button.disabled {
+  pointer-events: none;
+  opacity: 0.38;
+}
+
+.capture-button {
+  width: 72px;
+  height: 72px;
+  justify-self: center;
+  border: 4px solid var(--text);
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+
+.capture-button span {
+  width: 52px;
+  height: 52px;
+  display: block;
+  margin: auto;
+  border-radius: 50%;
+  background: var(--text);
+}
+
+.preview-card {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 76px 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.preview-card img {
+  width: 76px;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+.preview-card figcaption {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+@media (min-width: 780px) {
+  body {
+    display: grid;
+    place-items: center;
+    padding: 28px;
+  }
+
+  .app-shell {
+    width: min(430px, 100%);
+    min-height: min(860px, calc(100svh - 56px));
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 26px 80px rgba(0, 0, 0, 0.42);
+  }
+}
