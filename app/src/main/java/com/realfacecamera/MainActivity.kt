@@ -51,6 +51,8 @@ import java.util.Locale
 class MainActivity : ComponentActivity() {
     private lateinit var previewView: PreviewView
     private lateinit var statusBadge: TextView
+    private lateinit var bottomPanel: LinearLayout
+    private lateinit var chromeToggleButton: Button
     private lateinit var realButton: Button
     private lateinit var mirrorButton: Button
     private lateinit var switchButton: Button
@@ -65,6 +67,7 @@ class MainActivity : ComponentActivity() {
     private var lastMediaMimeType: String? = null
     private var lensFacing = CameraSelector.LENS_FACING_FRONT
     private var mirrorMode = false
+    private var chromeVisible = true
 
     private val permissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
@@ -115,10 +118,11 @@ class MainActivity : ComponentActivity() {
         statusBadge = TextView(this).apply {
             text = "실제 보기"
             setTextColor(0xFFF5F7F7.toInt())
-            textSize = 14f
+            textSize = 13f
             setTypeface(typeface, android.graphics.Typeface.BOLD)
-            setPadding(dp(12), dp(8), dp(12), dp(8))
-            background = roundedDrawable(0x99101820.toInt(), dp(22))
+            setPadding(dp(4), dp(2), dp(4), dp(2))
+            setShadowLayer(5f, 0f, 2f, 0xCC000000.toInt())
+            background = transparentDrawable()
         }
         root.addView(
             statusBadge,
@@ -132,14 +136,32 @@ class MainActivity : ComponentActivity() {
             },
         )
 
-        val bottomPanel = LinearLayout(this).apply {
+        chromeToggleButton = Button(this).apply {
+            text = ""
+            contentDescription = "화면 표시 숨기기"
+            minWidth = 0
+            minHeight = 0
+            minimumWidth = 0
+            minimumHeight = 0
+            setPadding(0, 0, 0, 0)
+            background = outlinedSquareDrawable()
+        }
+        root.addView(
+            chromeToggleButton,
+            FrameLayout.LayoutParams(dp(30), dp(30), Gravity.TOP or Gravity.END).apply {
+                topMargin = dp(16)
+                rightMargin = dp(16)
+            },
+        )
+
+        bottomPanel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(14), dp(14), dp(14), dp(18))
-            setBackgroundColor(0xEE18242C.toInt())
+            setPadding(dp(10), dp(4), dp(10), dp(10))
+            setBackgroundColor(0x00000000)
         }
         ViewCompat.setOnApplyWindowInsetsListener(bottomPanel) { view, insets ->
             val navBars = insets.getInsets(WindowInsetsCompat.Type.navigationBars())
-            view.setPadding(dp(14), dp(14), dp(14), dp(18) + navBars.bottom)
+            view.setPadding(dp(10), dp(4), dp(10), dp(10) + navBars.bottom)
             insets
         }
 
@@ -147,20 +169,21 @@ class MainActivity : ComponentActivity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
         }
-        realButton = modeButton("↔ 실제 보기", true)
-        mirrorButton = modeButton("⇆ 거울 보기", false)
-        modeRow.addView(realButton, rowWeightParams())
-        modeRow.addView(mirrorButton, rowWeightParams(leftMargin = dp(8)))
+        realButton = modeButton("실제 보기", true)
+        mirrorButton = modeButton("거울 보기", false)
+        modeRow.addView(realButton, textButtonParams())
+        modeRow.addView(mirrorButton, textButtonParams(leftMargin = dp(18)))
         bottomPanel.addView(modeRow)
 
         val actionRow = LinearLayout(this).apply {
+            setBaselineAligned(false)
             gravity = Gravity.CENTER
-            setPadding(0, dp(16), 0, 0)
+            setPadding(0, dp(6), 0, 0)
         }
         switchButton = roundButton("⟳")
-        photoButton = roundButton("●").apply {
-            textSize = 46f
+        photoButton = roundButton("").apply {
             contentDescription = "사진 촬영"
+            background = ovalDrawable(0xFFF5F7F7.toInt())
         }
         videoButton = roundButton("■").apply {
             textSize = 28f
@@ -169,10 +192,10 @@ class MainActivity : ComponentActivity() {
         }
         galleryButton = galleryButton()
 
-        actionRow.addView(switchButton, fixedParams(dp(58)))
-        actionRow.addView(photoButton, fixedParams(dp(78), leftMargin = dp(14), rightMargin = dp(10)))
-        actionRow.addView(videoButton, fixedParams(dp(58), leftMargin = dp(10), rightMargin = dp(14)))
-        actionRow.addView(galleryButton, fixedParams(dp(58)))
+        actionRow.addView(actionSlot(switchButton, dp(52)), slotParams())
+        actionRow.addView(actionSlot(photoButton, dp(33)), slotParams())
+        actionRow.addView(actionSlot(videoButton, dp(52)), slotParams())
+        actionRow.addView(actionSlot(galleryButton, dp(52)), slotParams())
         bottomPanel.addView(actionRow)
 
         root.addView(
@@ -190,9 +213,17 @@ class MainActivity : ComponentActivity() {
         photoButton.setOnClickListener { takePhoto() }
         videoButton.setOnClickListener { toggleVideoRecording() }
         galleryButton.setOnClickListener { openGalleryApp() }
+        chromeToggleButton.setOnClickListener { toggleChromeVisibility() }
 
         setContentView(root)
         ViewCompat.requestApplyInsets(bottomPanel)
+    }
+
+    private fun toggleChromeVisibility() {
+        chromeVisible = !chromeVisible
+        statusBadge.visibility = if (chromeVisible) View.VISIBLE else View.GONE
+        bottomPanel.visibility = if (chromeVisible) View.VISIBLE else View.GONE
+        chromeToggleButton.contentDescription = if (chromeVisible) "화면 표시 숨기기" else "화면 표시 보이기"
     }
 
     private fun startCamera() {
@@ -284,8 +315,8 @@ class MainActivity : ComponentActivity() {
             when (event) {
                 is VideoRecordEvent.Start -> {
                     videoButton.text = "■"
-                    videoButton.background = roundedDrawable(0xFFFF7B6C.toInt(), dp(32))
-                    videoButton.setTextColor(0xFF1B1607.toInt())
+                    videoButton.background = transparentDrawable()
+                    videoButton.setTextColor(0xFFFF7B6C.toInt())
                     photoButton.isEnabled = false
                     switchButton.isEnabled = false
                     photoButton.alpha = 0.45f
@@ -296,7 +327,7 @@ class MainActivity : ComponentActivity() {
                 is VideoRecordEvent.Finalize -> {
                     activeRecording = null
                     videoButton.text = "■"
-                    videoButton.background = roundedDrawable(0xFF23313A.toInt(), dp(32))
+                    videoButton.background = transparentDrawable()
                     videoButton.setTextColor(0xFFFF7B6C.toInt())
                     photoButton.isEnabled = true
                     switchButton.isEnabled = true
@@ -339,8 +370,8 @@ class MainActivity : ComponentActivity() {
         setStatus(if (mirrorMode) "거울 보기" else "실제 보기")
         realButton.background = modeBackground(!mirrorMode)
         mirrorButton.background = modeBackground(mirrorMode)
-        realButton.setTextColor(if (!mirrorMode) 0xFF1B1607.toInt() else 0xFFA7B3B4.toInt())
-        mirrorButton.setTextColor(if (mirrorMode) 0xFF1B1607.toInt() else 0xFFA7B3B4.toInt())
+        realButton.setTextColor(if (!mirrorMode) 0xFFFFCF5A.toInt() else 0xFFF5F7F7.toInt())
+        mirrorButton.setTextColor(if (mirrorMode) 0xFFFFCF5A.toInt() else 0xFFF5F7F7.toInt())
         applyPreviewTransform()
         if (hasCameraPermission()) startCamera()
     }
@@ -582,9 +613,16 @@ class MainActivity : ComponentActivity() {
         Button(this).apply {
             text = label
             isAllCaps = false
+            minWidth = 0
+            minHeight = 0
+            minimumWidth = 0
+            minimumHeight = 0
+            includeFontPadding = false
             textSize = 14f
             setTypeface(typeface, android.graphics.Typeface.BOLD)
-            setTextColor(if (active) 0xFF1B1607.toInt() else 0xFFA7B3B4.toInt())
+            setTextColor(if (active) 0xFFFFCF5A.toInt() else 0xFFF5F7F7.toInt())
+            setPadding(dp(4), dp(2), dp(4), dp(2))
+            setShadowLayer(5f, 0f, 2f, 0xCC000000.toInt())
             background = modeBackground(active)
         }
 
@@ -593,15 +631,24 @@ class MainActivity : ComponentActivity() {
             text = label
             isAllCaps = false
             textSize = 28f
+            minWidth = 0
+            minHeight = 0
+            minimumWidth = 0
+            minimumHeight = 0
+            includeFontPadding = false
+            gravity = Gravity.CENTER
+            setPadding(0, 0, 0, 0)
             setTextColor(0xFFF5F7F7.toInt())
-            background = roundedDrawable(0xFF23313A.toInt(), dp(32))
+            setShadowLayer(6f, 0f, 2f, 0xCC000000.toInt())
+            background = transparentDrawable()
         }
 
     private fun galleryButton(): ImageButton =
         ImageButton(this).apply {
             contentDescription = "최근 촬영 확인"
-            scaleType = ImageView.ScaleType.CENTER_CROP
-            background = ovalDrawable(0xFF23313A.toInt())
+            scaleType = ImageView.ScaleType.CENTER
+            setPadding(0, 0, 0, 0)
+            background = transparentDrawable()
             clipToOutline = true
             outlineProvider = object : ViewOutlineProvider() {
                 override fun getOutline(view: View, outline: Outline) {
@@ -614,8 +661,12 @@ class MainActivity : ComponentActivity() {
             alpha = 1f
         }
 
+    @Suppress("UNUSED_PARAMETER")
     private fun modeBackground(active: Boolean) =
-        roundedDrawable(if (active) 0xFFFFCF5A.toInt() else 0xFF23313A.toInt(), dp(8))
+        transparentDrawable()
+
+    private fun transparentDrawable(): android.graphics.drawable.GradientDrawable =
+        roundedDrawable(0x00000000, 0)
 
     private fun roundedDrawable(color: Int, radius: Int): android.graphics.drawable.GradientDrawable =
         android.graphics.drawable.GradientDrawable().apply {
@@ -629,10 +680,38 @@ class MainActivity : ComponentActivity() {
             setColor(color)
         }
 
+    private fun outlinedSquareDrawable(): android.graphics.drawable.GradientDrawable =
+        android.graphics.drawable.GradientDrawable().apply {
+            setColor(0x00000000)
+            setStroke(dp(2), 0xFFF5F7F7.toInt())
+            cornerRadius = dp(2).toFloat()
+        }
+
     private fun rowWeightParams(leftMargin: Int = 0): LinearLayout.LayoutParams =
         LinearLayout.LayoutParams(0, dp(48), 1f).apply {
             this.leftMargin = leftMargin
         }
+
+    private fun textButtonParams(leftMargin: Int = 0): LinearLayout.LayoutParams =
+        LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.WRAP_CONTENT,
+            dp(24),
+        ).apply {
+            this.leftMargin = leftMargin
+        }
+
+    private fun actionSlot(view: View, childSize: Int): FrameLayout =
+        FrameLayout(this).apply {
+            clipChildren = false
+            clipToPadding = false
+            addView(
+                view,
+                FrameLayout.LayoutParams(childSize, childSize, Gravity.CENTER),
+            )
+        }
+
+    private fun slotParams(): LinearLayout.LayoutParams =
+        LinearLayout.LayoutParams(dp(64), dp(52))
 
     private fun fixedParams(size: Int, leftMargin: Int = 0, rightMargin: Int = 0): LinearLayout.LayoutParams =
         LinearLayout.LayoutParams(size, size).apply {

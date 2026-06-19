@@ -38,13 +38,15 @@ a {
 
 .app-shell {
   min-height: 100svh;
-  display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
+  height: 100svh;
+  position: relative;
   overflow: hidden;
 }
 
 .camera-stage {
   position: relative;
+  width: 100%;
+  height: 100%;
   display: grid;
   place-items: center;
   background: #05090c;
@@ -117,67 +119,97 @@ a {
   position: absolute;
   top: calc(14px + env(safe-area-inset-top));
   left: 14px;
-  padding: 8px 11px;
+  padding: 2px 4px;
   border-radius: 999px;
-  background: rgba(16, 24, 32, 0.76);
-  border: 1px solid var(--line);
+  background: transparent;
+  border: 0;
   color: var(--text);
   font-size: 13px;
   font-weight: 750;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+}
+
+.chrome-toggle {
+  position: absolute;
+  top: calc(16px + env(safe-area-inset-top));
+  right: 16px;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 2px solid var(--text);
+  border-radius: 2px;
+  background: transparent;
+  cursor: pointer;
+  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.8));
+}
+
+.app-shell.chrome-hidden .status-pill,
+.app-shell.chrome-hidden .control-panel,
+.app-shell.chrome-hidden .preview-card {
+  display: none;
 }
 
 .control-panel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
   display: grid;
-  gap: 14px;
-  padding: 14px 14px calc(14px + env(safe-area-inset-bottom));
-  background: var(--panel);
-  border-top: 1px solid var(--line);
+  gap: 6px;
+  padding: 4px 10px calc(10px + env(safe-area-inset-bottom));
+  background: transparent;
+  border-top: 0;
+  pointer-events: none;
 }
 
 .mode-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
+  display: flex;
+  justify-content: center;
+  gap: 18px;
 }
 
 .mode-button {
-  min-height: 44px;
+  min-height: 24px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
+  padding: 0 4px;
   border-radius: 8px;
-  background: var(--panel-strong);
-  color: var(--muted);
+  background: transparent;
+  color: var(--text);
   font-size: 14px;
   font-weight: 750;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+  pointer-events: auto;
 }
 
 .mode-button.active {
-  background: var(--accent);
-  color: var(--accent-text);
+  background: transparent;
+  color: var(--accent);
 }
 
 .actions-row {
-  min-height: 76px;
+  min-height: 66px;
   display: grid;
-  grid-template-columns: 64px 1fr 64px;
+  grid-template-columns: 52px 1fr 52px;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
 }
 
 .icon-button {
-  width: 54px;
-  height: 54px;
+  width: 52px;
+  height: 52px;
   display: inline-grid;
   place-items: center;
   justify-self: center;
   border-radius: 50%;
-  background: var(--panel-strong);
+  background: transparent;
   color: var(--text);
   text-decoration: none;
   font-size: 28px;
   line-height: 1;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+  pointer-events: auto;
 }
 
 .icon-button.disabled {
@@ -186,18 +218,20 @@ a {
 }
 
 .capture-button {
-  width: 72px;
-  height: 72px;
+  width: 66px;
+  height: 66px;
   justify-self: center;
   border: 4px solid var(--text);
   border-radius: 50%;
   background: transparent;
   cursor: pointer;
+  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.8));
+  pointer-events: auto;
 }
 
 .capture-button span {
-  width: 52px;
-  height: 52px;
+  width: 46px;
+  height: 46px;
   display: block;
   margin: auto;
   border-radius: 50%;
@@ -239,6 +273,7 @@ a {
   .app-shell {
     width: min(430px, 100%);
     min-height: min(860px, calc(100svh - 56px));
+    height: min(860px, calc(100svh - 56px));
     border: 1px solid var(--line);
     border-radius: 8px;
     overflow: hidden;

@@ -11,6 +11,8 @@ const capturedImage = document.querySelector("#capturedImage");
 const previewCard = document.querySelector("#previewCard");
 const statusPill = document.querySelector("#statusPill");
 const captionText = document.querySelector("#captionText");
+const appShell = document.querySelector(".app-shell");
+const chromeToggleButton = document.querySelector("#chromeToggleButton");
 
 let stream;
 let facingMode = "user";
@@ -101,6 +103,10 @@ startButton.addEventListener("click", startCamera);
 captureButton.addEventListener("click", capturePhoto);
 realModeButton.addEventListener("click", () => setMirrorMode(false));
 mirrorModeButton.addEventListener("click", () => setMirrorMode(true));
+chromeToggleButton.addEventListener("click", () => {
+  const isHidden = appShell.classList.toggle("chrome-hidden");
+  chromeToggleButton.setAttribute("aria-label", isHidden ? "화면 표시 보이기" : "화면 표시 숨기기");
+});
 
 switchButton.addEventListener("click", async () => {
   facingMode = facingMode === "user" ? "environment" : "user";
